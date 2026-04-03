@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="theme-color" content="#f4f6fb"/>
+<title>GovWin Discovery Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;0,9..144,900;1,9..144,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:          #f0f4f9;
+  --surface:     #ffffff;
+  --surface-2:   #f7f9fc;
+  --surface-3:   #eef1f7;
+  --border:      rgba(15,40,80,0.10);
+  --border-2:    rgba(15,40,80,0.17);
+  --navy:        #0f2850;
+  --navy-dim:    rgba(15,40,80,0.07);
+  --navy-bdr:    rgba(15,40,80,0.18);
+  --blue:        #1d5fbf;
+  --blue-dim:    rgba(29,95,191,0.08);
+  --blue-bdr:    rgba(29,95,191,0.22);
+  --blue-light:  #e8f0fc;
+  --gold:        #b8860b;
+  --gold-dim:    rgba(184,134,11,0.09);
+  --gold-bdr:    rgba(184,134,11,0.25);
+  --gold-light:  #fef9ec;
+  --green:       #15803d;
+  --green-dim:   rgba(21,128,61,0.08);
+  --green-light: #f0fdf4;
+  --amber:       #92400e;
+  --amber-dim:   rgba(146,64,14,0.08);
+  --amber-light: #fffbeb;
+  --red:         #991b1b;
+  --red-dim:     rgba(153,27,27,0.08);
+  --red-light:   #fef2f2;
+  --text:        #0a1929;
+  --text-dim:    #2d4a6e;
+  --text-muted:  #5a7598;
+  --text-faint:  #9ab0c8;
+  --safe-b:      env(safe-area-inset-bottom, 0px);
+  --font-d:      'Fraunces', Georgia, serif;
+  --font-b:      'DM Sans', system-ui, sans-serif;
+  --r:           16px;
+  --r-sm:        10px;
+  --shadow:      0 1px 4px rgba(15,40,80,0.08), 0 4px 16px rgba(15,40,80,0.06);
+  --shadow-sm:   0 1px 3px rgba(15,40,80,0.08);
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family:var(--font-b); background:var(--bg); color:var(--text);
+  min-height:100vh; min-height:100dvh; overflow-x:hidden;
+}
+
+/* ── SCREENS ─────────────────────────────────────────────── */
+.screen { display:none; }
+.screen.active { display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; }
+
+/* ── TOPBAR ──────────────────────────────────────────────── */
+.topbar {
+  background:var(--navy); padding:14px 18px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.topbar-brand {
+  font-family:var(--font-d); font-size:17px; font-weight:900;
+  color:white; letter-spacing:-0.01em;
+}
+.topbar-brand span { color:#7eb8ff; }
+.topbar-badge {
+  font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;
+  color:#7eb8ff; background:rgba(126,184,255,0.15); border:1px solid rgba(126,184,255,0.25);
+  padding:5px 12px; border-radius:999px;
+}
+
+/* ── TITLE SCREEN ────────────────────────────────────────── */
+#s-title { background:var(--bg); }
+.title-body {
+  flex:1; padding:24px 18px calc(32px + var(--safe-b));
+  max-width:520px; margin:0 auto; width:100%;
+}
+.title-eyebrow {
+  display:inline-flex; align-items:center; gap:7px;
+  font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase;
+  color:var(--blue); background:var(--blue-dim); border:1px solid var(--blue-bdr);
+  padding:6px 14px; border-radius:999px; margin-bottom:18px;
+}
+.title-eyebrow::before {
+  content:''; width:6px; height:6px; border-radius:50%;
+  background:var(--blue); animation:pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+.title-h { font-family:var(--font-d); font-size:clamp(30px,7vw,44px); font-weight:900; line-height:1.06; letter-spacing:-0.03em; margin-bottom:10px; color:var(--navy); }
+.title-h em { font-style:italic; color:var(--blue); }
+.title-sub { font-size:16px; color:var(--text-muted); line-height:1.7; margin-bottom:6px; }
+.title-goal {
+  font-size:13px; font-weight:600; color:var(--text-dim);
+  background:var(--blue-light); border:1px solid var(--blue-bdr);
+  border-radius:var(--r-sm); padding:10px 14px; margin-bottom:22px; line-height:1.6;
+}
+
+/* Persona card */
+.persona-card {
+  background:var(--surface); border:1px solid var(--border-2);
+  border-radius:var(--r); padding:18px; margin-bottom:20px;
+  border-left:4px solid var(--gold); box-shadow:var(--shadow-sm);
+}
+.persona-eyebrow {
+  font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:8px;
+}
+.persona-name { font-family:var(--font-d); font-size:18px; font-weight:800; color:var(--navy); margin-bottom:3px; }
+.persona-role { font-size:13px; color:var(--text-muted); margin-bottom:12px; line-height:1.5; }
+.persona-facts { display:flex; flex-direction:column; gap:5px; }
+.persona-fact {
+  font-size:13px; color:var(--text-dim); line-height:1.55;
+  display:flex; gap:8px; align-items:flex-start;
+}
+.persona-fact::before { content:'›'; color:var(--gold); flex-shrink:0; font-weight:700; }
+
+/* Chips row */
+.chips-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px; }
+.chip {
+  font-size:12px; font-weight:600; color:var(--text-dim);
+  background:var(--surface); border:1px solid var(--border-2);
+  padding:6px 14px; border-radius:999px; box-shadow:var(--shadow-sm);
+}
+
+/* Name input */
+.name-wrap { margin-bottom:20px; }
+.field-label {
+  display:block; font-size:12px; font-weight:700; letter-spacing:0.09em;
+  text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;
+}
+.field-input {
+  width:100%; background:var(--surface); border:1.5px solid var(--border-2);
+  color:var(--text); font-family:var(--font-b); font-size:16px;
+  padding:14px 16px; border-radius:var(--r-sm); outline:none;
+  transition:border-color 0.2s, box-shadow 0.2s; -webkit-appearance:none;
+}
+.field-input:focus { border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-dim); }
+.field-input::placeholder { color:var(--text-faint); }
+
+/* Start btn */
+.start-btn {
+  width:100%; padding:17px;
+  background:var(--navy); color:white;
+  border:none; border-radius:var(--r); font-family:var(--font-d);
+  font-size:18px; font-weight:800; cursor:pointer; letter-spacing:0.01em;
+  transition:all 0.2s; box-shadow:0 4px 16px rgba(15,40,80,0.25);
+  -webkit-tap-highlight-color:transparent;
+}
+.start-btn:active { transform:scale(0.99); }
+.start-btn:hover { background:#1a3a6e; }
+
+/* ── GAME SCREEN ─────────────────────────────────────────── */
+#s-game { background:var(--bg); }
+
+.game-header {
+  background:var(--surface); border-bottom:1px solid var(--border);
+  padding:12px 16px 10px; position:sticky; top:0; z-index:50;
+  box-shadow:var(--shadow-sm);
+}
+.game-header-row {
+  display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;
+}
+.game-rep { font-size:13px; font-weight:600; color:var(--text-dim); }
+.game-count {
+  font-size:12px; font-weight:700; color:var(--text-muted);
+  background:var(--surface-3); border:1px solid var(--border);
+  padding:4px 12px; border-radius:999px;
+}
+.progress-track { display:flex; gap:3px; }
+.progress-seg { flex:1; height:4px; border-radius:2px; background:var(--surface-3); transition:background 0.3s; }
+.progress-seg.done    { background:var(--blue); }
+.progress-seg.current { background:var(--gold); }
+
+/* Game body */
+.game-body {
+  flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:18px 16px calc(28px + var(--safe-b));
+  max-width:560px; margin:0 auto; width:100%;
+}
+
+/* Skill tag */
+.skill-tag {
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--blue); background:var(--blue-dim); border:1px solid var(--blue-bdr);
+  padding:5px 13px; border-radius:999px; margin-bottom:14px;
+}
+
+/* Scene card */
+.scene-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r); padding:18px 20px; margin-bottom:16px;
+  box-shadow:var(--shadow-sm); animation:fadeUp 0.28s ease;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+.scene-chapter { font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-faint); margin-bottom:6px; }
+.scene-title { font-family:var(--font-d); font-size:22px; font-weight:900; color:var(--navy); margin-bottom:12px; line-height:1.15; }
+.scene-narration {
+  font-size:14px; color:var(--text-muted); line-height:1.75; font-style:italic;
+  margin-bottom:16px; padding-left:12px; border-left:3px solid var(--border-2);
+}
+.scene-speech {
+  background:var(--gold-light); border:1px solid var(--gold-bdr);
+  border-left:4px solid var(--gold); border-radius:var(--r-sm); padding:16px 18px;
+}
+.speech-who {
+  font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:8px;
+}
+.speech-words { font-size:16px; color:var(--navy); line-height:1.75; font-style:italic; font-weight:500; }
+
+/* Choices */
+.choices-label {
+  font-size:11px; font-weight:700; letter-spacing:0.11em; text-transform:uppercase;
+  color:var(--text-muted); margin:18px 0 10px;
+}
+.choices-list { display:flex; flex-direction:column; gap:10px; }
+.choice-btn {
+  width:100%; background:var(--surface); border:1.5px solid var(--border-2);
+  border-radius:var(--r); padding:16px 18px; text-align:left; cursor:pointer;
+  display:flex; gap:14px; align-items:flex-start; font-family:var(--font-b);
+  transition:all 0.18s; -webkit-tap-highlight-color:transparent; box-shadow:var(--shadow-sm);
+}
+.choice-btn:hover:not(:disabled) { border-color:var(--blue-bdr); background:var(--blue-dim); transform:translateY(-1px); box-shadow:var(--shadow); }
+.choice-btn:active:not(:disabled) { transform:scale(0.99); }
+.choice-btn:disabled { cursor:default; }
+.choice-letter {
+  font-family:var(--font-d); font-size:13px; font-weight:800; color:var(--text-muted);
+  background:var(--surface-3); border:1px solid var(--border-2);
+  width:28px; height:28px; border-radius:6px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+}
+.choice-title { font-size:14px; font-weight:700; color:var(--navy); margin-bottom:3px; }
+.choice-body  { font-size:14px; color:var(--text-dim); line-height:1.6; font-style:italic; }
+
+/* Choice states */
+.choice-btn.c-best  { border-color:rgba(21,128,61,0.4); background:var(--green-light); }
+.choice-btn.c-best .choice-letter { background:var(--green); border-color:var(--green); color:white; }
+.choice-btn.c-ok    { border-color:rgba(184,134,11,0.35); background:var(--gold-light); }
+.choice-btn.c-ok .choice-letter { background:var(--gold); border-color:var(--gold); color:white; }
+.choice-btn.c-weak  { border-color:rgba(153,27,27,0.3); background:var(--red-light); }
+.choice-btn.c-weak .choice-letter { background:var(--red); border-color:var(--red); color:white; }
+.choice-btn.c-reveal { border-color:rgba(21,128,61,0.25); background:rgba(21,128,61,0.04); opacity:0.55; }
+
+/* Feedback */
+.feedback-panel {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r); padding:20px; margin-top:14px;
+  box-shadow:var(--shadow); animation:fadeUp 0.25s ease; display:none;
+}
+.feedback-panel.show { display:block; }
+
+.feedback-verdict {
+  font-size:11px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase;
+  margin-bottom:8px;
+}
+.feedback-verdict.best  { color:var(--green); }
+.feedback-verdict.ok    { color:var(--gold); }
+.feedback-verdict.weak  { color:var(--red); }
+
+.feedback-title { font-family:var(--font-d); font-size:19px; font-weight:800; color:var(--navy); margin-bottom:8px; line-height:1.2; }
+.feedback-body  { font-size:15px; color:var(--text-dim); line-height:1.75; margin-bottom:14px; }
+
+.feedback-why {
+  background:var(--blue-light); border:1px solid var(--blue-bdr);
+  border-radius:var(--r-sm); padding:13px 15px; margin-bottom:14px;
+}
+.feedback-why-label { font-size:11px; font-weight:700; letter-spacing:0.10em; text-transform:uppercase; color:var(--blue); margin-bottom:5px; }
+.feedback-why-text  { font-size:14px; color:var(--text-dim); line-height:1.65; }
+
+.feedback-pts {
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:12px; font-weight:700; color:var(--text-muted);
+  background:var(--surface-3); border:1px solid var(--border);
+  padding:5px 12px; border-radius:999px; margin-bottom:16px;
+}
+
+.next-btn {
+  width:100%; padding:15px; background:var(--navy); color:white;
+  border:none; border-radius:var(--r); font-family:var(--font-d);
+  font-size:17px; font-weight:800; cursor:pointer; transition:all 0.2s; display:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.next-btn.show { display:block; }
+.next-btn:hover { background:#1a3a6e; }
+.next-btn:active { transform:scale(0.98); }
+
+/* ── REPORT CARD ─────────────────────────────────────────── */
+#s-report { background:var(--bg); }
+.report-body {
+  flex:1; overflow-y:auto; padding:20px 16px calc(40px + var(--safe-b));
+  max-width:560px; margin:0 auto; width:100%;
+}
+
+.report-header-card {
+  background:var(--navy); border-radius:var(--r); padding:26px 22px;
+  margin-bottom:16px; position:relative; overflow:hidden;
+}
+.report-header-card::before {
+  content:''; position:absolute; top:-30px; right:-30px;
+  width:140px; height:140px; border-radius:50%;
+  background:rgba(126,184,255,0.08); pointer-events:none;
+}
+.report-eyebrow {
+  font-size:11px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase;
+  color:#7eb8ff; margin-bottom:8px;
+}
+.report-h { font-family:var(--font-d); font-size:24px; font-weight:900; color:white; margin-bottom:4px; }
+.report-rep { font-size:16px; font-weight:600; color:#7eb8ff; margin-bottom:2px; }
+.report-date { font-size:13px; color:rgba(255,255,255,0.45); margin-bottom:18px; }
+.report-score-row { display:flex; align-items:flex-end; gap:14px; }
+.report-score-num { font-family:var(--font-d); font-size:56px; font-weight:900; line-height:1; color:white; }
+.report-score-denom { font-family:var(--font-d); font-size:18px; color:rgba(255,255,255,0.5); padding-bottom:8px; }
+.report-tier-badge {
+  font-family:var(--font-d); font-size:13px; font-weight:800; letter-spacing:0.04em;
+  padding:7px 16px; border-radius:999px; border:1px solid; margin-bottom:16px; display:inline-block;
+}
+.tier-elite      { color:#4ade80; border-color:rgba(74,222,128,0.4); background:rgba(74,222,128,0.1); }
+.tier-strong     { color:#7eb8ff; border-color:rgba(126,184,255,0.4); background:rgba(126,184,255,0.1); }
+.tier-developing { color:#fcd34d; border-color:rgba(252,211,77,0.4);  background:rgba(252,211,77,0.1); }
+.tier-early      { color:#fca5a5; border-color:rgba(252,165,165,0.4); background:rgba(252,165,165,0.1); }
+.report-comment  { font-size:14px; color:rgba(255,255,255,0.65); line-height:1.7; }
+
+/* Strengths + Coaching summary */
+.summary-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+.summary-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:16px; box-shadow:var(--shadow-sm); }
+.summary-card-title { font-size:11px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:10px; }
+.summary-card-title.strengths { color:var(--green); }
+.summary-card-title.coaching  { color:var(--red); }
+.summary-item { font-size:14px; color:var(--text-dim); line-height:1.55; margin-bottom:6px; padding-left:14px; position:relative; }
+.summary-item::before { content:''; position:absolute; left:0; top:8px; width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.summary-card.strengths .summary-item::before { background:var(--green); }
+.summary-card.coaching  .summary-item::before { background:var(--red); }
+
+/* Skill section */
+.section-title {
+  font-size:11px; font-weight:800; letter-spacing:0.13em; text-transform:uppercase;
+  color:var(--text-muted); margin:0 0 12px;
+}
+.skill-row { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:16px 18px; margin-bottom:10px; box-shadow:var(--shadow-sm); }
+.skill-row-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+.skill-name { font-size:15px; font-weight:700; color:var(--navy); }
+.skill-pts { font-size:13px; font-weight:700; }
+.skill-pts.green { color:var(--green); }
+.skill-pts.amber { color:var(--gold); }
+.skill-pts.red   { color:var(--red); }
+.skill-bar-track { height:6px; background:var(--surface-3); border-radius:3px; overflow:hidden; margin-bottom:6px; }
+.skill-bar-fill { height:100%; border-radius:3px; transition:width 1s ease; }
+.skill-bar-fill.green { background:var(--green); }
+.skill-bar-fill.amber { background:var(--gold); }
+.skill-bar-fill.red   { background:var(--red); }
+.skill-badge {
+  display:inline-block; font-size:11px; font-weight:700; padding:2px 10px;
+  border-radius:999px; margin-bottom:10px;
+}
+.skill-badge.green { background:var(--green-light); color:var(--green); border:1px solid rgba(21,128,61,0.2); }
+.skill-badge.amber { background:var(--amber-light); color:var(--amber); border:1px solid rgba(146,64,14,0.2); }
+.skill-badge.red   { background:var(--red-light);   color:var(--red);   border:1px solid rgba(153,27,27,0.2); }
+
+/* Coaching note inside skill row */
+.coaching-note { background:var(--surface-2); border-radius:var(--r-sm); padding:12px 14px; border:1px solid var(--border); }
+.coaching-note-what { font-size:13px; color:var(--text-dim); line-height:1.65; margin-bottom:6px; }
+.coaching-note-what strong { color:var(--navy); font-weight:700; }
+.coaching-note-better { font-size:13px; color:var(--blue); line-height:1.65; font-weight:500; }
+.coaching-note-better strong { font-weight:700; }
+
+/* Manager block */
+.manager-block {
+  background:var(--blue-light); border:1px solid var(--blue-bdr);
+  border-radius:var(--r); padding:18px; margin:16px 0;
+}
+.manager-block-title { font-family:var(--font-d); font-size:17px; font-weight:800; color:var(--navy); margin-bottom:6px; }
+.manager-block-body  { font-size:14px; color:var(--text-dim); line-height:1.7; }
+
+/* Next steps callout */
+.next-steps-block {
+  background:var(--gold-light); border:1px solid var(--gold-bdr);
+  border-radius:var(--r); padding:18px; margin-bottom:16px;
+}
+.next-steps-title { font-size:12px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+.next-steps-list { display:flex; flex-direction:column; gap:6px; }
+.next-steps-item { font-size:14px; color:var(--text-dim); line-height:1.6; display:flex; gap:8px; align-items:flex-start; }
+.next-steps-item::before { content:'→'; color:var(--gold); font-weight:700; flex-shrink:0; margin-top:1px; }
+
+/* Report actions */
+.report-actions { display:flex; flex-direction:column; gap:10px; margin-top:6px; }
+.action-primary {
+  width:100%; padding:15px; background:var(--navy); color:white;
+  border:none; border-radius:var(--r); font-family:var(--font-d);
+  font-size:17px; font-weight:800; cursor:pointer; transition:all 0.2s;
+  box-shadow:0 4px 14px rgba(15,40,80,0.2); -webkit-tap-highlight-color:transparent;
+}
+.action-primary:hover { background:#1a3a6e; }
+.action-secondary {
+  width:100%; padding:14px; background:var(--surface);
+  border:1.5px solid var(--border-2); color:var(--text-dim);
+  border-radius:var(--r); font-family:var(--font-b); font-size:15px; font-weight:600;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.action-secondary:active { background:var(--surface-3); }
+
+/* Print */
+@media print {
+  .topbar, .report-actions, #s-title, #s-game { display:none !important; }
+  body { background:white; }
+  .report-header-card { background:#0f2850; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .skill-bar-fill { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+
+@media (min-width:600px) {
+  .title-body, .game-body, .report-body { padding-left:24px; padding-right:24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ TITLE ══ -->
+<div class="screen active" id="s-title">
+  <div class="topbar">
+    <div class="topbar-brand">GovWin <span>Discovery</span> Sim</div>
+    <div class="topbar-badge">Deltek · Field Ready</div>
+  </div>
+  <div class="title-body">
+    <div class="title-eyebrow">Sales enablement simulation</div>
+    <h1 class="title-h">One call.<br>Ten choices.<br><em>One report card.</em></h1>
+    <p class="title-sub">A simulated GovWin IQ discovery call designed to practice deeper discovery — especially the moment when average reps pitch too early instead of uncovering real pain.</p>
+    <div class="title-goal">
+      <strong>What this builds:</strong> Discovery depth · Implication questioning · Pain quantification · Stakeholder navigation · Deal control
+    </div>
+
+    <div class="persona-card">
+      <div class="persona-eyebrow">Your buyer today</div>
+      <div class="persona-name">Jennifer Castillo</div>
+      <div class="persona-role">Director of Business Development<br>Meridian Defense Solutions</div>
+      <div class="persona-facts">
+        <div class="persona-fact">280-person DoD prime contractor, Northern Virginia</div>
+        <div class="persona-fact">Focused on IDIQ vehicles and multi-award contract vehicles</div>
+        <div class="persona-fact">BD team of 6, tracking 40+ active pursuit opportunities</div>
+        <div class="persona-fact">She agreed to 20 minutes. She's polite but busy.</div>
+      </div>
+    </div>
+
+    <div class="chips-row">
+      <span class="chip">10 scenarios</span>
+      <span class="chip">~15 minutes</span>
+      <span class="chip">Manager report card at the end</span>
+    </div>
+
+    <div class="name-wrap">
+      <label class="field-label" for="repName">Your name — for your report card</label>
+      <input class="field-input" id="repName" type="text" placeholder="First and last name" autocomplete="name"/>
+    </div>
+
+    <button class="start-btn" onclick="startGame()">Start the Call →</button>
+  </div>
+</div>
+
+<!-- ══ GAME ══ -->
+<div class="screen" id="s-game">
+  <div class="topbar">
+    <div class="topbar-brand">GovWin <span>Discovery</span> Sim</div>
+    <div class="topbar-badge" id="topbarRep">Rep</div>
+  </div>
+  <div class="game-header">
+    <div class="game-header-row">
+      <div class="game-rep" id="gameRep">Rep name</div>
+      <div class="game-count" id="gameCount">1 / 10</div>
+    </div>
+    <div class="progress-track" id="progressTrack"></div>
+  </div>
+  <div class="game-body" id="gameBody"></div>
+</div>
+
+<!-- ══ REPORT ══ -->
+<div class="screen" id="s-report">
+  <div class="topbar">
+    <div class="topbar-brand">GovWin <span>Discovery</span> Sim</div>
+    <div class="topbar-badge">Report Card</div>
+  </div>
+  <div class="report-body" id="reportBody"></div>
+</div>
+
+<script>
+// ── SCENARIOS ─────────────────────────────────────────────
+const SCENARIOS = [
+  {
+    skillKey: 'discovery',
+    chapter: 'Scene 1 of 10',
+    title: 'The Five-Minute Opening',
+    narration: "Jennifer picks up on the second ring. She manages a team of six BD professionals tracking more than forty active pursuits. Her tone is neutral — not unfriendly, but she takes a lot of vendor calls.",
+    speech: { who: 'JENNIFER CASTILLO', words: "I can give you about five minutes. What's this about?" },
+    choices: [
+      { title: 'Lead with a fast GovWin IQ feature overview', body: '"We help GovCon teams find more opportunities, track pipeline, and stay ahead of competitors. Let me walk you through the platform."', quality:'weak', pts:0,
+        verdict:'Positioned too early.',
+        feedback:'This uses Jennifer\'s five minutes to describe your product before she\'s told you anything about her world. It sounds efficient, but it gives her no reason to believe the conversation is relevant to her specific pursuit challenges.',
+        why:'In GovCon discovery, top reps earn the right to position by demonstrating they understand the BD leader\'s reality first. Five minutes is an audition, not a pitch slot.',
+        coachWhat:'Rep moved immediately to product description before the buyer shared a single piece of context.',
+        coachBetter:'Strong reps open with a credible insight about a likely BD challenge and invite the buyer to confirm or redirect it.' },
+      { title: 'Ask a broad opener about their BD process', body: '"Can you walk me through how your team currently manages opportunity research and pipeline visibility?"', quality:'ok', pts:1,
+        verdict:'Better — but still generic.',
+        feedback:'Starting with discovery is right. But this opener leaves Jennifer to define the conversation without a frame. In a 5-minute window, a stronger move gives her a hypothesis to react to rather than an open-ended question she has to fill.',
+        why:'Good discovery is guided curiosity, not random curiosity. Coming in with a credible hypothesis shows you\'ve done homework on the GovCon BD environment.',
+        coachWhat:'Rep defaulted to a broad situation question when a more targeted opener would have created faster engagement.',
+        coachBetter:'Coach on Challenger-style openers: observation about their world → hypothesis about the likely challenge → invitation to confirm or correct.' },
+      { title: 'Open with a GovCon-specific insight tied to a likely pain point', body: '"A lot of BD directors I talk to aren\'t struggling to find data — they\'re struggling to turn scattered opportunity signals into confident pursue/no-pursue decisions early enough to matter. Curious if that shows up on your team."', quality:'best', pts:3,
+        verdict:'Strong Challenger opening.',
+        feedback:'This creates relevance fast. You\'re not pitching — you\'re framing a credible GovCon challenge and inviting Jennifer to confirm or correct it. She now has a reason to engage because the insight reflects something real in her world.',
+        why:'Strong discovery often starts by teaching or reframing, then opening space for the buyer to react. This positions you as a peer who understands pursuit management, not a vendor cold-calling from a list.',
+        coachWhat:null, coachBetter:null }
+    ]
+  },
+  {
+    skillKey: 'discovery',
+    chapter: 'Scene 2 of 10',
+    title: 'The Spreadsheet Answer',
+    narration: "Jennifer pauses. Something in your opener landed. She decides to share more.",
+    speech: { who: 'JENNIFER CASTILLO', words: "Honestly, a lot of our opportunity tracking still lives in spreadsheets plus a few free sources. It works, but it's messy — everyone ends up with a slightly different picture." },
+    choices: [
+      { title: 'Jump to product fit immediately', body: '"That\'s exactly what GovWin IQ solves. We centralize everything into one platform — pipeline visibility, competitive intel, the whole picture."', quality:'weak', pts:0,
+        verdict:'You found pain and stopped listening.',
+        feedback:'Jennifer confirmed a problem, but you haven\'t understood how deep it runs, what it\'s costing her, or whether it\'s a burning priority or a low-grade frustration. Pitching now signals you were waiting for a selling cue, not genuinely learning.',
+        why:'Top reps treat the first confirmation of pain as the beginning of discovery — not the end. The real question is: what does this problem actually change for Meridian?',
+        coachWhat:'Rep pitched the moment the buyer validated a surface-level problem, before understanding its operational consequence.',
+        coachBetter:'The rule: every time the buyer says "yes, we have that problem," the next question must go deeper — not to solution. Ask what that looks like in practice.' },
+      { title: 'Ask what tends to break down most', body: '"When you say messy, what breaks down the most — finding opportunities, keeping pursuit status current, or getting aligned across the team on what to go after?"', quality:'best', pts:3,
+        verdict:'Strong discovery move.',
+        feedback:'This keeps you in learning mode and pinpoints where the operational problem actually lives. It also signals to Jennifer that you\'re thinking about her process specifically — not running a standard demo script.',
+        why:'Specific follow-up questions make discovery feel more consultative and less transactional. You\'re helping Jennifer identify the sharpest edge of the problem rather than accepting a vague answer.',
+        coachWhat:null, coachBetter:null },
+      { title: 'Ask if the mess has been a problem', body: '"Has that been causing issues for the team?"', quality:'ok', pts:1,
+        verdict:'Too easy for the buyer.',
+        feedback:'Not wrong — but this invites a shallow yes or no. You need operational detail, not just confirmation that friction exists. Jennifer can say "yes" and the conversation doesn\'t move.',
+        why:'Weak discovery questions produce weak discovery data. A slightly sharper question — what kind of issues does it cause? — would generate something you can build a business case around.',
+        coachWhat:'Rep asked a yes/no confirmation question instead of a specificity question.',
+        coachBetter:'Replace "has it been a problem" with "what does that look like when it breaks down" — forces the buyer to describe the actual failure mode.' }
+    ]
+  },
+  {
+    skillKey: 'implication',
+    chapter: 'Scene 3 of 10',
+    title: 'The Classic Trap',
+    narration: "Jennifer tells you where the real friction lives. This is the moment your director described — where average reps hear pain and pitch.",
+    speech: { who: 'JENNIFER CASTILLO', words: "Sharing visibility is probably the biggest thing. Everyone has a different version of what the real pipeline looks like. It makes prioritization harder than it should be." },
+    choices: [
+      { title: 'Pitch the visibility story now', body: '"That\'s exactly where GovWin helps — one source of truth across your whole pursuit pipeline. Better intel, better tracking, better coordination."', quality:'weak', pts:0,
+        verdict:'This is where discovery dies quietly.',
+        feedback:'You heard a symptom and converted it into a pitch before understanding its consequence. Jennifer may nod. But you\'ve lost the chance to understand how the misalignment actually affects pursuit decisions, go/no-go confidence, and the team\'s ability to win.',
+        why:'The best reps don\'t pitch at the first sign of pain. They deepen the pain until the buyer helps justify change. "Different pipeline views" is a symptom — help her name the business impact before you position anything.',
+        coachWhat:'Rep heard pain confirmation and immediately transitioned to product positioning — the most common and costly discovery mistake.',
+        coachBetter:'This is the "yes, and then what" rule: buyer confirms problem → rep asks what it changes operationally → rep asks what it costs → only then: position.' },
+      { title: 'Explore what the visibility gap actually changes', body: '"What does that lack of shared visibility actually change for the team — pursuit prioritization, go/no-go decisions, confidence in what you\'re competing for?"', quality:'best', pts:3,
+        verdict:'This is the move.',
+        feedback:'This goes from surface symptom to operational consequence. You\'re helping Jennifer articulate why the problem matters — which makes your eventual positioning far more credible and her internal case for change much stronger.',
+        why:'Implication questions separate average discovery from high-value discovery. When the buyer describes the downstream effect, they\'re building the business case for you.',
+        coachWhat:null, coachBetter:null },
+      { title: 'Ask who owns pipeline reporting today', body: '"Who usually pulls all of that together — is there one person who\'s supposed to maintain the master view?"', quality:'ok', pts:1,
+        verdict:'Useful — but not yet deep enough.',
+        feedback:'Stakeholder mapping matters and will come later. But right now you have a clear pain signal in front of you. Pivoting sideways to process ownership before you understand consequence misses the bigger opportunity.',
+        why:'When a buyer exposes a clear pain point, understand the business consequence before you move to related questions. The consequence is what builds urgency.',
+        coachWhat:'Rep moved to a stakeholder question when an implication question would have developed the pain more fully.',
+        coachBetter:'Sequence matters: develop consequence first, then map stakeholders. Ask "what does that actually change for your team" before asking who owns the process.' }
+    ]
+  },
+  {
+    skillKey: 'implication',
+    chapter: 'Scene 4 of 10',
+    title: 'Vague Impact Language',
+    narration: "Jennifer confirms the friction is real. Her answer gives you something to work with — but it's still vague.",
+    speech: { who: 'JENNIFER CASTILLO', words: "It slows things down. We spend too much time trying to validate where pursuits really stand before we can make any decisions." },
+    choices: [
+      { title: 'Accept the answer and move forward', body: '"That makes sense. Let me talk about how we usually help BD teams with this."', quality:'weak', pts:0,
+        verdict:'Still too shallow.',
+        feedback:'"It slows things down" is a start, not a usable business case. Moving on now leaves the impact in "annoying friction" territory rather than "worth changing" territory. You need to understand what slowing down actually costs Meridian.',
+        why:'Vague pain creates vague urgency. Without a concrete consequence — missed opportunities, weaker bids, delayed go/no-go decisions — there\'s nothing to anchor the value conversation to.',
+        coachWhat:'Rep accepted vague impact language and pivoted to product before the business consequence was developed.',
+        coachBetter:'When the buyer says "it slows things down," always ask one more question: what does slowing down actually change for you? That question is where the business case lives.' },
+      { title: 'Push into business consequence', body: '"When that slowdown happens, what\'s the downstream effect — delayed pursue decisions, weaker go/no-go confidence, time your team can\'t get back, or something else?"', quality:'best', pts:3,
+        verdict:'Strong implication work.',
+        feedback:'This connects operational friction to actual business consequence. You\'re not accepting "slows things down" — you\'re helping Jennifer articulate what the slowdown changes for her team\'s ability to compete and win.',
+        why:'Implication questions turn frustration into decision-worthy pain. The buyer needs to feel the consequence, not just describe the symptom. Multiple-choice framing like this also helps buyers who don\'t naturally articulate impact.',
+        coachWhat:null, coachBetter:null },
+      { title: 'Ask if the slowdown is frustrating for the team', body: '"That sounds frustrating — does the team feel it too?"', quality:'ok', pts:1,
+        verdict:'Empathy without insight.',
+        feedback:'Acknowledging the human cost matters, but this doesn\'t surface what the problem is actually changing for Meridian\'s business. Emotional validation without business consequence doesn\'t build a case for change.',
+        why:'Empathy opens doors but doesn\'t build ROI. Follow emotional acknowledgment immediately with a consequence question: "What does that actually change for what you\'re able to get done?"',
+        coachWhat:'Rep acknowledged frustration but stopped short of uncovering business impact.',
+        coachBetter:'The sequence is: acknowledge emotion → immediately ask what it changes for the business. "That sounds frustrating — what does it actually change for the team\'s ability to win?"' }
+    ]
+  },
+  {
+    skillKey: 'quantification',
+    chapter: 'Scene 5 of 10',
+    title: 'Getting to a Number',
+    narration: "The conversation is getting real. Jennifer mentions something specific — a concrete example of the cost.",
+    speech: { who: 'JENNIFER CASTILLO', words: "Honestly, last quarter we found out a competitor had already submitted on a $4 million IDIQ vehicle we hadn\'t even tracked. Window was closed by the time we saw it." },
+    choices: [
+      { title: 'Acknowledge it and transition to the product', body: '"That\'s exactly the kind of miss GovWin IQ prevents. We monitor SAM.gov and hundreds of agency sources in real time — let me show you how the alert system works."', quality:'weak', pts:0,
+        verdict:'You had the opening. You pitched instead.',
+        feedback:'Jennifer just handed you a specific, painful, dollar-denominated story. A missed $4M IDIQ. And you responded by selling her. She didn\'t ask how you prevent that — she was still processing the story. Jumping to solution signals you were listening for selling cues, not genuinely understanding her situation.',
+        why:'When a buyer shares a painful story, go into it — not past it. "That stings" is an emotion worth exploring. The pitch will land far better after you help her quantify the real cost of that miss.',
+        coachWhat:'Rep treated the buyer\'s specific painful story as a selling cue and pivoted immediately to product features.',
+        coachBetter:'When the buyer names a specific painful incident, go deeper before pitching. Ask: "Was that the first time something like that happened, or is it a pattern?" The answer changes everything.' },
+      { title: 'Explore whether this is a pattern', body: '"A $4M miss — that\'s significant. Is that the first time something like that slipped through, or has this happened a few times?"', quality:'best', pts:3,
+        verdict:'Into the story, not past it.',
+        feedback:'You heard the emotion and went deeper into it. "First time or a pattern" is a powerful question — a pattern of misses is a dramatically stronger business case than a single incident. You\'re letting Jennifer tell you how deep the problem runs rather than assuming it.',
+        why:'Pain amplification: specific stories test whether pain is acute or chronic. A rep who asks this question leaves the conversation with numbers and narrative. A rep who pitches leaves with neither.',
+        coachWhat:null, coachBetter:null },
+      { title: 'Ask how they track SAM.gov today', body: '"Do you have a formal process for monitoring SAM.gov, or is it more manual?"', quality:'ok', pts:1,
+        verdict:'Process question too soon.',
+        feedback:'Logical follow-up — and eventually useful for the solution conversation. But Jennifer just shared a painful, specific story. The stronger move is to stay in that moment and explore the impact before shifting to process characterization.',
+        why:'Follow the emotion before the logic. When someone shares a painful business story, acknowledge it and explore the impact first. Process questions feel like intake forms compared to impact questions.',
+        coachWhat:'Rep pivoted to a process-mapping question at a moment when an impact question would have deepened the business case.',
+        coachBetter:'Stay with the story: "Was that the first time, or is it a pattern?" gets you the quantified cost. Process questions come after the cost is on the table.' }
+    ]
+  },
+  {
+    skillKey: 'quantification',
+    chapter: 'Scene 6 of 10',
+    title: 'Doing the Math Together',
+    narration: "Jennifer confirms it has happened a few times. She estimates the team's win rate on IDIQ opportunities they actively pursue is around 30%.",
+    speech: { who: 'JENNIFER CASTILLO', words: "Probably three or four times in the last eighteen months. It\'s not constant, but when it happens it\'s demoralizing. You build a whole capture program and then find out you never even had a shot at the window." },
+    choices: [
+      { title: 'Build the revenue impact together', body: '"Three to four misses. Even at a conservative average deal size, and your 30% win rate — that\'s real revenue that wasn\'t even in play. Does $1.5 to $2 million in potential contract value over 18 months track with how you\'d think about it?"', quality:'best', pts:3,
+        verdict:'Doing the math together.',
+        feedback:'You took her numbers, built the calculation out loud, and confirmed it with her rather than presenting it as a fact. "Does that track" is the key phrase — it keeps the number hers, not yours. When a buyer confirms the impact figure, it becomes a permanent anchor in the deal.',
+        why:'Pain quantification technique: use the prospect\'s own data. A number they confirm is ten times more powerful than a benchmark you cite, because they can\'t argue with their own math.',
+        coachWhat:null, coachBetter:null },
+      { title: 'Acknowledge it and expand to a second pain point', body: '"Three to four times is significant. And beyond the missed opps, there\'s also the time your team is spending on manual monitoring — that hidden cost adds up too."', quality:'ok', pts:1,
+        verdict:"Don't expand when you're about to quantify.",
+        feedback:'Jennifer was thirty seconds away from confirming a dollar figure. You introduced a second pain point before the first one was quantified. Now the impact is diffuse again — and you\'ve lost the momentum of a specific, emotional story.',
+        why:'One pain point at a time. When a buyer is converging on impact, help them complete the calculation before you introduce new problems. The first number is your foundation.',
+        coachWhat:'Rep introduced a new pain point at the exact moment a specific cost was about to be named, losing the quantification momentum.',
+        coachBetter:'Complete one pain calculation before moving to the next. "Three to four misses at your win rate — what does that work out to in contract value over the last year?" Get the number first.' },
+      { title: 'Move on after the story', body: '"That\'s helpful context. Let me share how GovWin IQ typically helps with this."', quality:'weak', pts:0,
+        verdict:'You left the value undeveloped.',
+        feedback:'Without quantifying the impact, you\'re leaving the business case in "demoralizing" territory rather than "here\'s what this actually costs Meridian" territory. That\'s a much weaker foundation for every conversation that follows.',
+        why:'Buyers don\'t always quantify pain for you. Strong reps help them do it. A problem that costs $2M is dramatically easier to escalate to a VP and CFO than a problem that\'s "frustrating."',
+        coachWhat:'Rep accepted emotional impact language and moved to positioning without helping the buyer name a cost.',
+        coachBetter:'Coach on the cost-of-inaction question: "Based on what you just told me, what do you think that\'s costing Meridian in potential contract value?" Let the buyer say the number.' }
+    ]
+  },
+  {
+    skillKey: 'stakeholders',
+    chapter: 'Scene 7 of 10',
+    title: 'Who Else Feels This?',
+    narration: "Jennifer has confirmed the problem is real and repeated. Now you need to understand how broadly it affects Meridian's leadership — and who else would need to be part of this conversation.",
+    speech: { who: 'JENNIFER CASTILLO', words: "When I think about it that way, yeah — it\'s real. The team feels it too. Capture managers, proposal leads, sometimes even our VP when he\'s trying to get a read on where we stand competitively." },
+    choices: [
+      { title: 'Ask who else experiences the pain across the BD organization', body: '"When pipeline confidence is low and pursuit decisions are getting delayed — who else is feeling that impact? Capture, proposals, finance, your VP of BD?"', quality:'best', pts:3,
+        verdict:'Strong stakeholder mapping.',
+        feedback:'This broadens the deal intelligently and ties stakeholder mapping directly to pain — not just org chart trivia. You\'re learning where the problem shows up across Meridian and who might care enough to support a change.',
+        why:'Stakeholder mapping tied to pain is far more effective than asking "who else is involved." When you identify stakeholders through the lens of who feels the problem, every follow-up conversation is easier to position.',
+        coachWhat:null, coachBetter:null },
+      { title: 'Ask for the VP\'s contact information directly', body: '"Would it make sense to get your VP of BD on a call? It sounds like he\'s feeling this too."', quality:'ok', pts:1,
+        verdict:'Champion bypass risk.',
+        feedback:'You may need the VP eventually, but right now you haven\'t fully invested in Jennifer as a champion. Jumping to the VP before she\'s ready to champion this internally risks making her feel like a stepping stone rather than a partner.',
+        why:'Earning multi-stakeholder access through champion investment is far more effective than jumping the chain. Jennifer needs to feel equipped — not bypassed — before you reach her VP.',
+        coachWhat:'Rep moved toward executive access before fully investing in the champion\'s ability and motivation to sponsor the deal.',
+        coachBetter:'Ask Jennifer what her VP cares about most before you ask to meet him. "What would your VP\'s first question be about this?" builds her as a champion and surfaces the exec\'s decision criteria at the same time.' },
+      { title: 'Stay focused on Jennifer\'s workflow for now', body: '"Let\'s stay focused on your team\'s workflow for the moment — we can bring others in later if this makes sense."', quality:'weak', pts:0,
+        verdict:'The deal stays too narrow.',
+        feedback:'Jennifer just told you the problem reaches her VP. Staying single-threaded on one contact in a deal this size creates fragility — if Jennifer leaves, goes on leave, or deprioritizes this, the deal has no other oxygen.',
+        why:'Single-threaded deals are fragile deals. The moment the buyer signals broader organizational impact, a strong rep follows that thread.',
+        coachWhat:'Rep chose to keep the conversation narrow when the buyer explicitly flagged multiple stakeholders who feel the problem.',
+        coachBetter:'Always follow the buyer\'s stakeholder signals. "Your VP is feeling it too — what does he typically care about when something like this comes across his desk?"' }
+    ]
+  },
+  {
+    skillKey: 'stakeholders',
+    chapter: 'Scene 8 of 10',
+    title: 'Building the Internal Case',
+    narration: "Jennifer mentions that any real platform decision would involve her VP of BD and probably finance. You need to help her understand how to make the internal case — not just route around her to the decision-makers.",
+    speech: { who: 'JENNIFER CASTILLO', words: "If this goes anywhere, my VP of BD would need to weigh in, and finance would probably care too — especially with how the budget cycle looks right now." },
+    choices: [
+      { title: 'Ask what each stakeholder will care about most', body: '"That\'s useful. From your read — what is your VP likely to care about most, and what would finance need to feel confident about a change like this?"', quality:'best', pts:3,
+        verdict:'Excellent champion investment.',
+        feedback:'This turns Jennifer into your researcher and ally. She\'s now thinking about how to frame this to her leadership — which means she\'s already mentally planning to champion it. You\'re building the internal pitch together, not leaving her to figure it out alone.',
+        why:'Better reps prepare for stakeholders before they meet them. Understanding the VP\'s and CFO\'s decision criteria before the meeting means you walk in with the right story — not a generic platform deck.',
+        coachWhat:null, coachBetter:null },
+      { title: 'Ask Jennifer to pull them into the next call', body: '"Great — can you loop them into our next conversation? I\'d love to hear their perspective directly."', quality:'ok', pts:1,
+        verdict:'Not wrong — but premature.',
+        feedback:'You may get the meeting, but you\'re skipping the chance to understand how to make it count. First understand what the VP and CFO will need — then request the meeting. Walking in unprepared is worse than waiting.',
+        why:'Good multi-threading starts with stakeholder insight, not calendar chasing. "Can you pull them in" is a reasonable ask — but "what will they need to hear" is the question that makes the subsequent meeting actually productive.',
+        coachWhat:'Rep moved to access before understanding the stakeholders\' decision criteria, which risks an underprepared executive meeting.',
+        coachBetter:'Always ask "what does your VP care about most" before asking to meet the VP. That one question is the difference between a prepared executive meeting and a wasted one.' },
+      { title: 'Ask about the budget situation directly', body: '"When you say finance would care — is there a defined budget for something like this, or would this be a new line item conversation?"', quality:'weak', pts:0,
+        verdict:'Budget before champion is the wrong sequence.',
+        feedback:'Budget matters, but this question puts you in procurement mode before the business case is fully developed. Jennifer hasn\'t finished telling you what this costs her — and a premature budget question can feel like you\'re skipping to close.',
+        why:'Budget conversations become much easier once the cost of the problem is clearly on the table. Develop the "cost of not solving" before you surface "can you pay for the solution."',
+        coachWhat:'Rep pivoted to budget mapping before the business case was developed, which can create premature friction and signal impatience.',
+        coachBetter:'Build the cost-of-problem case first. Once the buyer has confirmed the impact, the budget conversation becomes "here\'s what this costs you, here\'s what the investment looks like" — not "do you have budget?"' }
+    ]
+  },
+  {
+    skillKey: 'dealcontrol',
+    chapter: 'Scene 9 of 10',
+    title: 'The Passive Stall',
+    narration: "The conversation has been strong. Jennifer is clearly engaged. Then she pumps the brakes.",
+    speech: { who: 'JENNIFER CASTILLO', words: "This has been really useful. Let me think about it and get back to you." },
+    choices: [
+      { title: 'Accept it and promise to follow up next week', body: '"Sounds good — I\'ll send something over and check back in."', quality:'weak', pts:0,
+        verdict:'You gave away all control.',
+        feedback:'"Check back in" is how deals die slowly. You\'ve accepted a vague timeline, handed all momentum to Jennifer, and positioned yourself as a vendor waiting by the phone. In two weeks you\'ll be sending a "just circling back" email and the deal will have no momentum.',
+        why:'Passive follow-up is one of the fastest ways to lose pipeline momentum. A call that ends without a committed, bilateral next step loses energy every day.',
+        coachWhat:'Rep accepted a vague "get back to you" with no defined next step — the most common deal-control failure in early-stage conversations.',
+        coachBetter:'Never end without a specific next action. The minimum acceptable close: "Before we leave it open-ended, what are the main things you\'d want to think through? That way I can make sure whatever I send you is actually useful."' },
+      { title: 'Probe for what\'s still unresolved before you close', body: '"Absolutely. Before we leave it open-ended — what\'s the main thing you\'d want to work through before deciding whether to bring your VP in? That way I can make sure whatever I send is actually useful."', quality:'best', pts:3,
+        verdict:'Strong deal control without pressure.',
+        feedback:'This respects Jennifer\'s hesitation while keeping the conversation active. You\'re surfacing the real stall — whether it\'s timing, internal alignment, or an unresolved concern — so you can actually address it instead of chasing a vague follow-up.',
+        why:'Good deal control keeps motion without creating resistance. "What would you need to think through" is a question that serves Jennifer, not just your pipeline.',
+        coachWhat:null, coachBetter:null },
+      { title: 'Push for a demo before the call ends', body: '"I think the most useful next step would be a platform demo — can we get that on the calendar?"', quality:'ok', pts:1,
+        verdict:'Too fast and seller-oriented.',
+        feedback:'Jennifer just signaled uncertainty and you responded with a demo request. Even if she agrees, you\'re advancing a deal that hasn\'t built enough conviction to justify the next stage. A demo without shared understanding of the problem rarely converts.',
+        why:'The right next step is the one the buyer is ready for — not the one you want most. Jennifer\'s hesitation is a signal to surface and address, not a hurdle to push through.',
+        coachWhat:'Rep pushed toward a demo at a moment when the buyer signaled uncertainty, which can feel tone-deaf and create resistance.',
+        coachBetter:'When a buyer stalls, the first question is always "what\'s still unresolved?" Answering that question is what creates readiness for the next step.' }
+    ]
+  },
+  {
+    skillKey: 'dealcontrol',
+    chapter: 'Scene 10 of 10',
+    title: 'Closing the Loop',
+    narration: "Jennifer is open to reconnecting — but she needs a clear reason to bring her VP into the conversation. This is your last chance to close with something specific.",
+    speech: { who: 'JENNIFER CASTILLO', words: "I\'d be open to a follow-up call if I can bring in my VP — but he\'s going to want to see a clear reason to be in that conversation." },
+    choices: [
+      { title: 'Offer to send materials and let her decide', body: '"I can send over some case studies and background. If your VP is interested after reviewing, we can reconnect."', quality:'weak', pts:0,
+        verdict:'Information without commitment.',
+        feedback:'This creates another passive handoff — now it\'s Jennifer and her VP\'s turn to decide. Case studies without a scheduled follow-up often disappear into inboxes. You\'ve done nine good scenarios and ended without a committed next action.',
+        why:'Enablement should coach reps to create mutual action, not hopeful follow-up. If Jennifer isn\'t scheduled, the deal has no momentum.',
+        coachWhat:'Rep defaulted to sending materials without securing a specific next commitment, effectively giving away deal control at the close.',
+        coachBetter:'Always attach a specific ask to any material you send. "I\'ll send a one-pager built around the missed IDIQ cost we discussed — and if it resonates with your VP, can we get 30 minutes on the calendar for the week of [date]?"' },
+      { title: 'Propose a specific next meeting with a defined purpose', body: '"That makes sense. How about we schedule 30 minutes next week — focused on two things: how teams at Meridian\'s pursuit volume typically improve go/no-go confidence earlier, and what your VP would need to see to evaluate whether this is worth exploring further."', quality:'best', pts:3,
+        verdict:'Strong close.',
+        feedback:'This is clear, specific, and buyer-centered. You gave the next meeting a purpose, made it easy for Jennifer to brief her VP, and created a reason to meet that serves Meridian — not just your pipeline. This is what a committed next step looks like.',
+        why:'Strong next steps have three components: attendees, timing, and a reason to meet. You have all three. The purpose framing also gives Jennifer language she can use internally to get her VP to say yes.',
+        coachWhat:null, coachBetter:null },
+      { title: 'Ask Jennifer to let you know once she\'s spoken with her VP', body: '"No problem — just let me know once you\'ve had a chance to talk to him and we can go from there."', quality:'ok', pts:1,
+        verdict:'Still buyer-owned in the wrong way.',
+        feedback:'This is politer than "I\'ll check back in" but the result is the same — the deal is now entirely Jennifer\'s to move forward. You have no commitment, no timing, and no defined trigger for the next conversation.',
+        why:'Closing well is about reducing ambiguity. "Let me know when you\'ve spoken to your VP" creates maximum ambiguity. A specific date and purpose removes it.',
+        coachWhat:'Rep closed without securing a specific next step date or commitment, leaving deal momentum entirely with the buyer.',
+        coachBetter:'Even if Jennifer isn\'t ready to commit to a date, close with a follow-up trigger: "If I don\'t hear from you by Friday, is it okay if I check back in to see how the VP conversation went?" That\'s the minimum viable close.' }
+    ]
+  }
+];
+
+// ── SKILLS ────────────────────────────────────────────────
+const SKILLS = {
+  discovery:      { label:'Discovery Depth',          max:6, scenarios:[0,1] },
+  implication:    { label:'Implication Questioning',  max:6, scenarios:[2,3] },
+  quantification: { label:'Pain Quantification',      max:6, scenarios:[4,5] },
+  stakeholders:   { label:'Stakeholder Navigation',   max:6, scenarios:[6,7] },
+  dealcontrol:    { label:'Deal Control',              max:6, scenarios:[8,9] }
+};
+
+// ── STATE ─────────────────────────────────────────────────
+let repName = '';
+let currentIdx = 0;
+let skillScores = {};
+let answers = [];
+
+// ── INIT ──────────────────────────────────────────────────
+function startGame() {
+  repName = (document.getElementById('repName').value.trim()) || 'Rep';
+  Object.keys(SKILLS).forEach(k => skillScores[k] = 0);
+  answers = [];
+  currentIdx = 0;
+  document.getElementById('topbarRep').textContent = repName;
+  document.getElementById('gameRep').textContent = repName;
+  buildProgressTrack();
+  showScreen('s-game');
+  renderScenario();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+// ── PROGRESS ──────────────────────────────────────────────
+function buildProgressTrack() {
+  const track = document.getElementById('progressTrack');
+  track.innerHTML = '';
+  SCENARIOS.forEach((_, i) => {
+    const seg = document.createElement('div');
+    seg.className = 'progress-seg' + (i === 0 ? ' current' : '');
+    seg.id = `seg-${i}`;
+    track.appendChild(seg);
+  });
+}
+
+function updateProgress(idx) {
+  const s = document.getElementById(`seg-${idx}`);
+  if (s) { s.classList.remove('current'); s.classList.add('done'); }
+  const n = document.getElementById(`seg-${idx+1}`);
+  if (n) n.classList.add('current');
+}
+
+// ── RENDER SCENARIO ───────────────────────────────────────
+function renderScenario() {
+  const sc = SCENARIOS[currentIdx];
+  document.getElementById('gameCount').textContent = `${currentIdx + 1} / ${SCENARIOS.length}`;
+  const skillLabel = SKILLS[sc.skillKey].label;
+
+  const body = document.getElementById('gameBody');
+  body.innerHTML = `
+    <div class="skill-tag">${skillLabel}</div>
+    <div class="scene-card">
+      <div class="scene-chapter">${sc.chapter}</div>
+      <div class="scene-title">${sc.title}</div>
+      ${sc.narration ? `<div class="scene-narration">${sc.narration}</div>` : ''}
+      <div class="scene-speech">
+        <div class="speech-who">${sc.speech.who}</div>
+        <div class="speech-words">"${sc.speech.words}"</div>
+      </div>
+    </div>
+    <div class="choices-label">— How do you respond? —</div>
+    <div class="choices-list" id="choicesList"></div>
+    <div class="feedback-panel" id="feedbackPanel"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextScenario()">
+      ${currentIdx < SCENARIOS.length - 1 ? 'Continue →' : 'See My Report Card →'}
+    </button>`;
+
+  const list = document.getElementById('choicesList');
+  const shuffled = [...sc.choices].sort(() => Math.random() - 0.5);
+  const letters = ['A','B','C'];
+  shuffled.forEach((ch, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.dataset.q = ch.quality;
+    btn.innerHTML = `
+      <div class="choice-letter">${letters[i]}</div>
+      <div>
+        <div class="choice-title">${ch.title}</div>
+        <div class="choice-body">${ch.body}</div>
+      </div>`;
+    btn.addEventListener('click', () => selectChoice(btn, ch));
+    list.appendChild(btn);
+  });
+
+  body.scrollTop = 0;
+}
+
+// ── SELECT ────────────────────────────────────────────────
+function selectChoice(btn, choice) {
+  document.querySelectorAll('.choice-btn').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.q === 'best' && b !== btn) b.classList.add('c-reveal');
+  });
+
+  const cls = choice.quality === 'best' ? 'c-best' : choice.quality === 'ok' ? 'c-ok' : 'c-weak';
+  btn.classList.add(cls);
+
+  skillScores[SCENARIOS[currentIdx].skillKey] += choice.pts;
+  answers.push({ q: choice.quality, pts: choice.pts });
+  updateProgress(currentIdx);
+
+  const verdictCls = choice.quality === 'best' ? 'best' : choice.quality === 'ok' ? 'ok' : 'weak';
+  const verdictLabel = choice.quality === 'best' ? '✓ Strong response' : choice.quality === 'ok' ? '◐ Acceptable — but there\'s a better move' : '✗ Weak response';
+  const ptsLabel = choice.pts === 3 ? '+3 pts · Best response' : choice.pts === 1 ? '+1 pt · Partial credit' : '+0 pts · No credit';
+
+  const fp = document.getElementById('feedbackPanel');
+  fp.innerHTML = `
+    <div class="feedback-verdict ${verdictCls}">${verdictLabel}</div>
+    <div class="feedback-title">${choice.verdict}</div>
+    <div class="feedback-body">${choice.feedback}</div>
+    <div class="feedback-why">
+      <div class="feedback-why-label">Why it matters</div>
+      <div class="feedback-why-text">${choice.why}</div>
+    </div>
+    <div class="feedback-pts">${ptsLabel}</div>`;
+  fp.classList.add('show');
+  document.getElementById('nextBtn').classList.add('show');
+
+  setTimeout(() => fp.scrollIntoView({ behavior:'smooth', block:'nearest' }), 80);
+}
+
+function nextScenario() {
+  currentIdx++;
+  if (currentIdx >= SCENARIOS.length) buildReport();
+  else { renderScenario(); window.scrollTo({ top:0, behavior:'smooth' }); }
+}
+
+// ── REPORT ────────────────────────────────────────────────
+function buildReport() {
+  showScreen('s-report');
+
+  const total = Object.values(skillScores).reduce((a,b) => a+b, 0);
+  const max   = 30;
+  const pct   = Math.round(total / max * 100);
+
+  let tierClass, tierText, tierComment;
+  if (pct >= 85) {
+    tierClass = 'tier-elite'; tierText = '🏆 Elite Performer';
+    tierComment = `${repName} demonstrated strong command of the full discovery arc — from a Challenger-style opening through quantifying the business impact and closing with a committed next step. Review any yellow areas below with your manager to maintain this standard.`;
+  } else if (pct >= 65) {
+    tierClass = 'tier-strong'; tierText = '📈 Strong Foundation';
+    tierComment = `${repName} shows real instincts across most of the conversation. A few key moments show opportunities to stay in discovery longer before positioning. Focus areas are noted below.`;
+  } else if (pct >= 40) {
+    tierClass = 'tier-developing'; tierText = '🎯 Developing';
+    tierComment = `${repName} has the right instincts in some areas but is pitching too early and not developing business consequences before moving to solution. The coaching notes below identify specific behaviors to work on with your manager.`;
+  } else {
+    tierClass = 'tier-early'; tierText = '📖 Early Stage';
+    tierComment = `${repName} is jumping to solution before the buyer's pain is fully explored. The discovery gaps below are the highest-priority development focus. Consistent coaching on implication questioning and discovery depth will move the needle fastest.`;
+  }
+
+  // Skill analysis
+  const skillArr = Object.entries(SKILLS).map(([key, sk]) => {
+    const pts = skillScores[key] || 0;
+    const ratio = pts / sk.max;
+    const level = ratio >= 0.67 ? 'green' : ratio >= 0.34 ? 'amber' : 'red';
+    const badge = level === 'green' ? '✓ Strong' : level === 'amber' ? '◐ Developing' : '✗ Needs Coaching';
+    return { key, label: sk.label, pts, max: sk.max, ratio, level, badge };
+  });
+
+  const strengths = skillArr.filter(s => s.level === 'green').map(s => s.label);
+  const coaching  = skillArr.filter(s => s.level !== 'green').sort((a,b) => a.ratio - b.ratio).map(s => s.label);
+
+  // Skill rows
+  const skillRowsHtml = skillArr.map(s => {
+    const sc = SCENARIOS.filter(sc => sc.skillKey === s.key);
+    const repAnswers = sc.map((_, i) => {
+      const idx = SKILLS[s.key].scenarios[i];
+      return answers[idx] || null;
+    }).filter(Boolean);
+
+    // Find coaching note from a weak/ok answer in this skill
+    let coachNote = '';
+    SCENARIOS.filter(sc => sc.skillKey === s.key).forEach(sc => {
+      const ans = answers[SCENARIOS.indexOf(sc)];
+      if (ans && ans.q !== 'best') {
+        const ch = sc.choices.find(c => c.quality === ans.q);
+        if (ch && ch.coachWhat) {
+          coachNote = `<div class="coaching-note">
+            <div class="coaching-note-what"><strong>What showed up:</strong> ${ch.coachWhat}</div>
+            <div class="coaching-note-better"><strong>What strong reps do:</strong> ${ch.coachBetter}</div>
+          </div>`;
+        }
+      }
+    });
+
+    return `<div class="skill-row">
+      <div class="skill-row-top">
+        <div class="skill-name">${s.label}</div>
+        <div class="skill-pts ${s.level}">${s.pts}/${s.max}</div>
+      </div>
+      <div class="skill-bar-track"><div class="skill-bar-fill ${s.level}" style="width:0%" data-w="${Math.round(s.ratio*100)}%"></div></div>
+      <span class="skill-badge ${s.level}">${s.badge}</span>
+      ${coachNote}
+    </div>`;
+  }).join('');
+
+  const today = new Date().toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' });
+
+  document.getElementById('reportBody').innerHTML = `
+    <div class="report-header-card">
+      <div class="report-eyebrow">Discovery Simulation · GovWin IQ · Deltek</div>
+      <div class="report-h">Report Card</div>
+      <div class="report-rep">${repName}</div>
+      <div class="report-date">${today}</div>
+      <div class="report-score-row">
+        <div class="report-score-num">${total}</div>
+        <div class="report-score-denom">/ ${max}</div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-bottom:16px;">
+      <span class="${tierClass} report-tier-badge">${tierText}</span>
+      <p style="font-size:14px;color:var(--text-dim);line-height:1.7;max-width:440px;margin:0 auto;">${tierComment}</p>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card strengths">
+        <div class="summary-card-title strengths">Top Strengths</div>
+        ${strengths.length > 0
+          ? strengths.map(s => `<div class="summary-item">${s}</div>`).join('')
+          : '<div class="summary-item" style="color:var(--text-muted)">Focus on building fundamentals across all areas</div>'}
+      </div>
+      <div class="summary-card coaching">
+        <div class="summary-card-title coaching">Priority Coaching Areas</div>
+        ${coaching.length > 0
+          ? coaching.slice(0,3).map(s => `<div class="summary-item">${s}</div>`).join('')
+          : '<div class="summary-item" style="color:var(--text-muted)">No critical gaps — maintain and reinforce</div>'}
+      </div>
+    </div>
+
+    <div class="section-title">Skill Breakdown</div>
+    ${skillRowsHtml}
+
+    <div class="manager-block">
+      <div class="manager-block-title">📋 For Your Next 1:1</div>
+      <div class="manager-block-body">Review the yellow and red skill areas above with your manager. Your manager will use the coaching notes to design a focused practice plan. Look for one moment where you pitched before quantifying pain, and one moment where your next step could have been more specific.</div>
+    </div>
+
+    <div class="next-steps-block">
+      <div class="next-steps-title">What to Do With This</div>
+      <div class="next-steps-list">
+        <div class="next-steps-item">Screenshot or print this report card</div>
+        <div class="next-steps-item">Bring it to your next 1:1 with your manager</div>
+        <div class="next-steps-item">Ask your manager to coach on the highest-priority skill area first</div>
+        <div class="next-steps-item">Run the simulation again after two weeks of practice — your score should move</div>
+      </div>
+    </div>
+
+    <div class="report-actions">
+      <button class="action-primary" onclick="window.print()">🖨️ Print / Save Report Card</button>
+      <button class="action-secondary" onclick="restartSim()">↩ Run Again</button>
+    </div>`;
+
+  // Animate skill bars
+  setTimeout(() => {
+    document.querySelectorAll('.skill-bar-fill').forEach(bar => {
+      bar.style.width = bar.dataset.w;
+    });
+  }, 250);
+}
+
+function restartSim() {
+  Object.keys(SKILLS).forEach(k => skillScores[k] = 0);
+  answers = [];
+  currentIdx = 0;
+  document.getElementById('repName').value = '';
+  showScreen('s-title');
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
